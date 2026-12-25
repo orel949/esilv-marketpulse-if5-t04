@@ -1,8 +1,8 @@
 # MarketPulse IF5-T04: project scope
 
-> Status: **to be validated by the instructor** (milestone M0).
-> Written on: 2026-12-23. Validated on: to be completed.
-> No code is merged before this document is validated.
+> Status: **validated** (milestone M0).
+> Written on: 2026-12-23. Universe and question validated orally by the instructor.
+> (universe spreadsheet presented in class); document approved by the whole team in PR #26.
 
 ## 1. Team and repository
 
