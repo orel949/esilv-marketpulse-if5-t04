@@ -1,8 +1,10 @@
 """Yahoo Finance access and conversion to canonical rows."""
 
 import pandas as pd
+import yfinance as yf
 
-from data.symbols import TICKERS
+from data.errors import DataUnavailableError
+from data.symbols import TICKERS, YAHOO_SYMBOLS
 
 PRICE_COLUMNS: tuple[str, ...] = ("Open", "High", "Low", "Close")
 
@@ -34,3 +36,18 @@ def normalize_history(history: pd.DataFrame, ticker: str) -> list[dict]:
             }
         )
     return rows
+
+
+def fetch_yahoo_prices(ticker: str, period: str = "1y", interval: str = "1d") -> list[dict]:
+    """Download adjusted daily prices for one internal ticker from Yahoo Finance."""
+    if ticker not in TICKERS:
+        raise ValueError(f"Unknown ticker: {ticker}")
+    try:
+        history = yf.Ticker(YAHOO_SYMBOLS[ticker]).history(
+            period=period, interval=interval, auto_adjust=True
+        )
+    except Exception as error:
+        raise DataUnavailableError(f"Yahoo Finance request failed for {ticker}: {error}") from error
+    if history is None or history.empty:
+        raise DataUnavailableError(f"No Yahoo Finance data for {ticker}")
+    return normalize_history(history, ticker)

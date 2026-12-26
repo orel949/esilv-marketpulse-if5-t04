@@ -3,7 +3,9 @@
 import pandas as pd
 import pytest
 
-from data.yahoo import normalize_history
+from data import yahoo
+from data.errors import DataUnavailableError
+from data.yahoo import fetch_yahoo_prices, normalize_history
 
 CANONICAL_KEYS = {"date", "ticker", "open", "high", "low", "close", "volume"}
 
@@ -83,3 +85,58 @@ def test_normalize_history_rejects_missing_columns():
 
     with pytest.raises(ValueError, match="Volume"):
         normalize_history(history, "NVDA")
+
+
+class FakeTicker:
+    """Stand-in for yfinance.Ticker that records the call and returns a prepared history."""
+
+    calls: list[dict] = []
+
+    def __init__(self, symbol, history=None, error=None):
+        self.symbol = symbol
+        self._history = history
+        self._error = error
+
+    def history(self, **kwargs):
+        FakeTicker.calls.append({"symbol": self.symbol, **kwargs})
+        if self._error is not None:
+            raise self._error
+        return self._history
+
+
+def use_fake_ticker(monkeypatch, history=None, error=None):
+    """Replace yfinance.Ticker in data.yahoo so that no network call is made."""
+    FakeTicker.calls = []
+    monkeypatch.setattr(
+        yahoo.yf, "Ticker", lambda symbol: FakeTicker(symbol, history=history, error=error)
+    )
+
+
+def test_fetch_yahoo_prices_uses_adjusted_prices_and_yahoo_symbol(monkeypatch):
+    use_fake_ticker(monkeypatch, history=make_history(["2026-03-02", "2026-03-03"], [1.0, 2.0]))
+
+    rows = fetch_yahoo_prices("NDX")
+
+    assert [row["ticker"] for row in rows] == ["NDX", "NDX"]
+    assert FakeTicker.calls == [
+        {"symbol": "^NDX", "period": "1y", "interval": "1d", "auto_adjust": True}
+    ]
+
+
+def test_fetch_yahoo_prices_raises_on_empty(monkeypatch):
+    use_fake_ticker(monkeypatch, history=pd.DataFrame())
+
+    with pytest.raises(DataUnavailableError, match="No Yahoo Finance data for AMD"):
+        fetch_yahoo_prices("AMD")
+
+
+def test_fetch_yahoo_prices_wraps_request_errors(monkeypatch):
+    use_fake_ticker(monkeypatch, error=ConnectionError("network down"))
+
+    with pytest.raises(DataUnavailableError, match="network down"):
+        fetch_yahoo_prices("NVDA")
+
+
+def test_fetch_yahoo_prices_rejects_unknown_ticker():
+    with pytest.raises(ValueError, match="Unknown ticker"):
+        fetch_yahoo_prices("AAPL")
