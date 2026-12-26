@@ -7,9 +7,9 @@ Cette partie est la référence commune. Chaque membre la colle dans sa conversa
 **Types partagés** (à écrire en tête de chaque module si utile) :
 
 ```python
-Row = dict            # ligne canonique
-Series = dict[str, list[Row]]   # {"NVDA": [...], "AMD": [...], "NDX": [...]}
-Point = dict          # {"date": "2026-03-02", "value": 104.2}
+Row = dict  # ligne canonique
+Series = dict[str, list[Row]]  # {"NVDA": [...], "AMD": [...], "NDX": [...]}
+Point = dict  # {"date": "2026-03-02", "value": 104.2}
 ```
 
 **Ligne canonique** (`Row`) : exactement ces 7 clés.
