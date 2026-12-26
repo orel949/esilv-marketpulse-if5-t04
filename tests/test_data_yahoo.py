@@ -5,7 +5,7 @@ import pytest
 
 from data import yahoo
 from data.errors import DataUnavailableError
-from data.yahoo import fetch_yahoo_prices, normalize_history
+from data.yahoo import fetch_universe, fetch_yahoo_prices, normalize_history
 
 CANONICAL_KEYS = {"date", "ticker", "open", "high", "low", "close", "volume"}
 
@@ -140,3 +140,31 @@ def test_fetch_yahoo_prices_wraps_request_errors(monkeypatch):
 def test_fetch_yahoo_prices_rejects_unknown_ticker():
     with pytest.raises(ValueError, match="Unknown ticker"):
         fetch_yahoo_prices("AAPL")
+
+
+def test_fetch_universe_returns_three_tickers(monkeypatch):
+    def fake_fetch(ticker, period="1y", interval="1d"):
+        return [{"date": "2026-03-02", "ticker": ticker}]
+
+    monkeypatch.setattr(yahoo, "fetch_yahoo_prices", fake_fetch)
+
+    series = fetch_universe()
+
+    assert list(series) == ["NVDA", "AMD", "NDX"]
+    assert series["NDX"][0]["ticker"] == "NDX"
+
+
+def test_fetch_universe_names_failed_tickers(monkeypatch):
+    calls = []
+
+    def fake_fetch(ticker, period="1y", interval="1d"):
+        calls.append(ticker)
+        if ticker in ("AMD", "NDX"):
+            raise DataUnavailableError(f"No Yahoo Finance data for {ticker}")
+        return [{"date": "2026-03-02", "ticker": ticker}]
+
+    monkeypatch.setattr(yahoo, "fetch_yahoo_prices", fake_fetch)
+
+    with pytest.raises(DataUnavailableError, match="Failed tickers: AMD, NDX"):
+        fetch_universe()
+    assert calls == ["NVDA", "AMD", "NDX"]

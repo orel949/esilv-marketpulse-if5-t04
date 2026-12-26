@@ -51,3 +51,17 @@ def fetch_yahoo_prices(ticker: str, period: str = "1y", interval: str = "1d") ->
     if history is None or history.empty:
         raise DataUnavailableError(f"No Yahoo Finance data for {ticker}")
     return normalize_history(history, ticker)
+
+
+def fetch_universe(period: str = "1y") -> dict[str, list[dict]]:
+    """Download every ticker of the universe; raise if at least one of them fails."""
+    series: dict[str, list[dict]] = {}
+    failed: list[str] = []
+    for ticker in TICKERS:
+        try:
+            series[ticker] = fetch_yahoo_prices(ticker, period=period)
+        except DataUnavailableError:
+            failed.append(ticker)
+    if failed:
+        raise DataUnavailableError(f"Failed tickers: {', '.join(failed)}")
+    return series
