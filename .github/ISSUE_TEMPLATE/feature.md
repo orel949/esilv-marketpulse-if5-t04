@@ -3,20 +3,16 @@ name: Feature
 about: MarketPulse feature with roles and acceptance criteria
 ---
 
-# Issue template - MarketPulse feature
-
-> To copy into **Issues > New issue of your team fork**. Replace the fields in brackets with real information, without publishing private school data.
-
 ## Business need / User story
 
 As a [user], I want [capability] so that [benefit].
 
 ## Scope
 
-- TD: [TD07 / TD08 / other]
+- Project: MarketPulse, final project
 - Team: [T0X]
 - Planned files: [src/...]
-- Teaching source: [link to the TD or notebook]
+- Source: docs/SPEC.md and roadmap, Issue [ID]
 - Dependencies: [Issue or feature needed before this one]
 
 ## Responsibilities

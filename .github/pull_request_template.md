@@ -1,7 +1,3 @@
-# Pull Request description template
-
-> To copy into a **PR from the team fork to its main**. Replace the number below with that of **the Issue of this same repository**.
-
 ## Related Issue
 
 Closes #123
