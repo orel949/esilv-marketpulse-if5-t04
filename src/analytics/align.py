@@ -27,3 +27,8 @@ def align_series(series: Series) -> Series:
         )
         for ticker, rows in series.items()
     }
+
+
+def dropped_dates(series: Series, aligned: Series) -> dict[str, int]:
+    """Count the rows removed by the alignment, for each ticker."""
+    return {ticker: len(rows) - len(aligned[ticker]) for ticker, rows in series.items()}
