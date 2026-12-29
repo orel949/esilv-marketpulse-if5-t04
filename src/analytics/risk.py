@@ -30,3 +30,15 @@ def max_drawdown(rows: list[Row]) -> float:
         highest = max(highest, row["close"])
         worst = min(worst, (row["close"] / highest - 1) * 100)
     return worst
+
+
+def correlation(rows_a: list[Row], rows_b: list[Row]) -> float:
+    """Return the Pearson correlation of the daily returns, between -1 and 1."""
+    if len(rows_a) != len(rows_b):
+        raise ValueError("Both series must have the same length")
+    if len(rows_a) < 3:
+        raise ValueError("At least 3 rows are needed to compute the correlation")
+
+    returns_a = [point["value"] for point in daily_returns(rows_a)]
+    returns_b = [point["value"] for point in daily_returns(rows_b)]
+    return statistics.correlation(returns_a, returns_b)
