@@ -26,8 +26,6 @@ def daily_returns(rows: list[Row]) -> list[Point]:
     ]
 
 
-
-
 def base_100(rows: list[Row]) -> list[Point]:
     """Rescale the closes so that the first one is worth 100."""
     if not rows:
