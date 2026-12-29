@@ -33,3 +33,8 @@ def base_100(rows: list[Row]) -> list[Point]:
 
     first_close = rows[0]["close"]
     return [{"date": row["date"], "value": row["close"] / first_close * 100} for row in rows]
+
+
+def cumulative_returns(rows: list[Row]) -> list[Point]:
+    """Return the change since the first close at every date, in percent."""
+    return [{"date": point["date"], "value": point["value"] - 100} for point in base_100(rows)]
