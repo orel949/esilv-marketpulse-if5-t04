@@ -2,7 +2,7 @@
 
 import pytest
 
-from analytics.returns import period_return
+from analytics.returns import daily_returns, period_return
 
 
 def test_period_return_known_value(three_series):
@@ -24,3 +24,24 @@ def test_period_return_requires_two_points(empty_series, one_point_series):
         period_return(empty_series["NVDA"])
     with pytest.raises(ValueError, match="At least 2 rows"):
         period_return(one_point_series["NVDA"])
+
+
+def test_daily_returns_length_and_values(known_closes):
+    """100 -> 110 -> 99 gives +10 % then -10 %, dated from the second day."""
+    rows = known_closes[:3]
+    rows[1]["close"] = 110.0
+    rows[2]["close"] = 99.0
+
+    points = daily_returns(rows)
+
+    assert len(points) == len(rows) - 1
+    assert [point["date"] for point in points] == ["2026-03-03", "2026-03-04"]
+    assert [point["value"] for point in points] == pytest.approx([10.0, -10.0])
+
+
+def test_daily_returns_requires_two_points(empty_series, one_point_series):
+    """No daily return can be computed with 0 or 1 row."""
+    with pytest.raises(ValueError, match="At least 2 rows"):
+        daily_returns(empty_series["NVDA"])
+    with pytest.raises(ValueError, match="At least 2 rows"):
+        daily_returns(one_point_series["NVDA"])

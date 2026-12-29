@@ -1,6 +1,7 @@
 """Returns computed from the closing prices of one ticker."""
 
 Row = dict
+Point = dict
 
 
 def period_return(rows: list[Row]) -> float:
@@ -9,3 +10,17 @@ def period_return(rows: list[Row]) -> float:
         raise ValueError("At least 2 rows are needed to compute a return")
 
     return (rows[-1]["close"] / rows[0]["close"] - 1) * 100
+
+
+def daily_returns(rows: list[Row]) -> list[Point]:
+    """Return the change from one close to the next, in percent.
+
+    Each value is dated on the day of arrival, so there is one point less than rows.
+    """
+    if len(rows) < 2:
+        raise ValueError("At least 2 rows are needed to compute daily returns")
+
+    return [
+        {"date": current["date"], "value": (current["close"] / previous["close"] - 1) * 100}
+        for previous, current in zip(rows, rows[1:], strict=False)
+    ]
