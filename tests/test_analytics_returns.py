@@ -2,7 +2,7 @@
 
 import pytest
 
-from analytics.returns import daily_returns, period_return
+from analytics.returns import base_100, daily_returns, period_return
 
 
 def test_period_return_known_value(three_series):
@@ -45,3 +45,24 @@ def test_daily_returns_requires_two_points(empty_series, one_point_series):
         daily_returns(empty_series["NVDA"])
     with pytest.raises(ValueError, match="At least 2 rows"):
         daily_returns(one_point_series["NVDA"])
+
+
+def test_base_100_starts_at_100(three_series):
+    """Every series starts at exactly 100 and keeps all its dates."""
+    for rows in three_series.values():
+        points = base_100(rows)
+
+        assert points[0]["value"] == 100
+        assert [point["date"] for point in points] == [row["date"] for row in rows]
+
+
+def test_base_100_last_matches_return(three_series):
+    """The last value is 100 plus the return over the period."""
+    for rows in three_series.values():
+        assert base_100(rows)[-1]["value"] == pytest.approx(100 + period_return(rows))
+
+
+def test_base_100_requires_one_row(empty_series):
+    """There is no first price in an empty series."""
+    with pytest.raises(ValueError, match="At least 1 row"):
+        base_100(empty_series["NVDA"])
