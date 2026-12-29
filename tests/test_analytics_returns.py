@@ -2,7 +2,7 @@
 
 import pytest
 
-from analytics.returns import base_100, daily_returns, period_return
+from analytics.returns import base_100, cumulative_returns, daily_returns, period_return
 
 
 def test_period_return_known_value(three_series):
@@ -66,3 +66,21 @@ def test_base_100_requires_one_row(empty_series):
     """There is no first price in an empty series."""
     with pytest.raises(ValueError, match="At least 1 row"):
         base_100(empty_series["NVDA"])
+
+
+def test_cumulative_returns_equals_base_100_minus_100(three_series):
+    """At every date, the cumulative return is the base 100 minus 100."""
+    for rows in three_series.values():
+        points = cumulative_returns(rows)
+
+        assert len(points) == len(rows)
+        for point, base in zip(points, base_100(rows), strict=True):
+            assert point["date"] == base["date"]
+            assert point["value"] == pytest.approx(base["value"] - 100)
+
+
+def test_cumulative_returns_known_values(known_closes):
+    """100, 120, 90 and 150 give 0 %, +20 %, -10 % and +50 %."""
+    values = [point["value"] for point in cumulative_returns(known_closes)]
+
+    assert values == pytest.approx([0.0, 20.0, -10.0, 50.0])
