@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from analytics.align import align_series
+from analytics.align import align_series, dropped_dates
 
 
 def test_align_keeps_common_dates_sorted(three_series):
@@ -45,3 +45,17 @@ def test_align_does_not_modify_input(three_series):
     align_series(three_series)
 
     assert three_series == before
+
+
+def test_dropped_dates_counts_per_ticker(three_series):
+    """2026-03-04 is removed from NVDA and NDX because AMD does not have it."""
+    aligned = align_series(three_series)
+
+    assert dropped_dates(three_series, aligned) == {"NVDA": 1, "AMD": 0, "NDX": 1}
+
+
+def test_dropped_dates_is_zero_when_dates_match(three_series):
+    """Nothing is dropped when the series are already aligned."""
+    aligned = align_series(three_series)
+
+    assert dropped_dates(aligned, align_series(aligned)) == {"NVDA": 0, "AMD": 0, "NDX": 0}
