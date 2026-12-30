@@ -32,3 +32,18 @@ def header_details(snapshot: dict, view: dict) -> list:
             f"Common dates: {view['common_dates']}"
         ),
     ]
+
+
+def kpi_cards(view: dict, names: dict) -> html.Div:
+    """Display three period returns and two differences from the benchmark."""
+    cards = []
+    for ticker, value in view["returns"].items():
+        cards.append(_kpi_card(f"{names[ticker]} ({ticker})", value, "%"))
+    for ticker, value in view["relative"].items():
+        cards.append(_kpi_card(f"{ticker} vs NDX", value, "pts"))
+    return html.Div(cards, id=IDS["kpi-row"])
+
+
+def _kpi_card(label: str, value: float, unit: str) -> html.Div:
+    color = "#166534" if value > 0 else "#991b1b" if value < 0 else "#374151"
+    return html.Div([html.P(label), html.Strong(f"{value:+.2f} {unit}", style={"color": color})])
