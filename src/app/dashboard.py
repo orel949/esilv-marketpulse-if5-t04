@@ -4,18 +4,17 @@ import os
 
 from dash import Dash, html
 
-from app.components import IDS
+from app.components import IDS, header
 from app.snapshot import build_snapshot_from_series
 from data.sample import load_sample_prices
 
 
 def create_app(snapshot: dict) -> Dash:
     """Create the dashboard layout from a precomputed snapshot."""
-    mode = snapshot["mode"]
     app = Dash(__name__, title="MarketPulse")
     app.layout = html.Main(
         [
-            html.Div([html.H1("MarketPulse"), html.P(f"Mode: {mode}")], id=IDS["header"]),
+            header(snapshot),
             html.Div(id=IDS["warnings"]),
             html.Div(id=IDS["period-selector"]),
             html.Div(id=IDS["metric-selector"]),
