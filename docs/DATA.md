@@ -23,7 +23,7 @@ yf.Ticker(YAHOO_SYMBOLS[ticker]).history(period="1y", interval="1d", auto_adjust
 ```
 
 - **Period:** one rolling year (`"1y"`). **Frequency:** daily (`"1d"`), US trading days only.
-- **Adjusted prices** (`auto_adjust=True`): open, high, low and close are adjusted for splits and dividends. This matters for NVIDIA, which split 10-for-1 in June 2024: with raw prices, the split would look like a 90 % crash and every return computed across it would be wrong.
+- **Adjusted prices** (`auto_adjust=True`): Yahoo Finance close prices are already adjusted for splits; `auto_adjust=True` also adjusts open, high, low and close for dividends, so that returns include them. Over our one-year window the effect is small (no split for NVDA or AMD in the period, small dividends, and NDX is a price index), but the method stays correct for any period or ticker.
 - `fetch_universe` downloads the three tickers. If one of them fails, it still tries the others, then raises a single `DataUnavailableError` that names every failed ticker (for example `Failed tickers: AMD, NDX`).
 
 ## 3. Canonical row
