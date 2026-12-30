@@ -24,12 +24,49 @@ def create_app(snapshot: dict) -> Dash:
         [
             header(snapshot),
             warnings_banner(snapshot),
-            period_selector(),
-            metric_selector(),
-            html.Div(cards, id=IDS["kpi-row"]),
-            html.Div(chart_content(figure), id=IDS["main-chart"]),
-            html.Div(chart_content(relative), id=IDS["relative-chart"]),
-        ]
+            html.Section(
+                [
+                    html.Div([html.Strong("Period"), period_selector()]),
+                    html.Div([html.Strong("Metric"), metric_selector()]),
+                ],
+                style={
+                    "display": "flex",
+                    "flexWrap": "wrap",
+                    "gap": "1.5rem",
+                    "padding": "1rem 0",
+                },
+            ),
+            html.Div(
+                cards,
+                id=IDS["kpi-row"],
+                style={
+                    "display": "grid",
+                    "gridTemplateColumns": "repeat(auto-fit, minmax(160px, 1fr))",
+                    "gap": "0.75rem",
+                },
+            ),
+            html.Section(
+                [
+                    html.Div(chart_content(figure), id=IDS["main-chart"], style={"minWidth": 0}),
+                    html.Div(
+                        chart_content(relative), id=IDS["relative-chart"], style={"minWidth": 0}
+                    ),
+                ],
+                style={
+                    "display": "grid",
+                    "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 400px), 1fr))",
+                    "gap": "1rem",
+                    "marginTop": "1.25rem",
+                },
+            ),
+        ],
+        style={
+            "maxWidth": "1280px",
+            "margin": "0 auto",
+            "padding": "1.25rem",
+            "fontFamily": "system-ui, sans-serif",
+            "color": "#111827",
+        },
     )
     register_callbacks(app, snapshot)
     return app
