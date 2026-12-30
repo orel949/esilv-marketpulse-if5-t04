@@ -93,5 +93,6 @@ docs/            project documentation
 - [Data pipeline](docs/DATA.md)
 - [Methodology](docs/METHODOLOGY.md)
 - [Reproducibility](docs/REPRODUCIBILITY.md)
+- [Limitations and troubleshooting](docs/LIMITATIONS.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Review guide](docs/REVIEW_GUIDE.md)
