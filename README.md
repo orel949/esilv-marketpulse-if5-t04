@@ -96,3 +96,4 @@ docs/            project documentation
 - [Limitations and troubleshooting](docs/LIMITATIONS.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Review guide](docs/REVIEW_GUIDE.md)
+- [Evidence index](docs/EVIDENCE.md)

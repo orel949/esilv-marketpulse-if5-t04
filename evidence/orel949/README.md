@@ -21,8 +21,8 @@
 | #15 (A8) | feat: cache downloaded prices locally | `feature/issue-15-cache` | #66 | 18379a0 | 61f8031 |
 | #16 (A9) | feat: choose the data source with fallback | `feature/issue-16-source-fallback` | #72 | 258e4fa | 1ded228 |
 | #17 (A10) | docs: document the data pipeline | `docs/issue-17-data-doc` | #81 | bf305a6 | 91a86b4 |
-| #19 (A12) | docs: add individual evidence for A | `docs/issue-19-evidence-A` | this PR | | |
-| #18 (A11) | docs: prepare the final release and evidence index | `docs/issue-18-final-release` | after A12 | | |
+| #19 (A12) | docs: add individual evidence for A | `docs/issue-19-evidence-A` | #98 | a1f44f9, 828c4a3 | a979d30 |
+| #18 (A11) | docs: prepare the final release and evidence index | `docs/issue-18-final-release` | [#102](https://github.com/orel949/esilv-marketpulse-if5-t04/pull/102) | 9ff6b0d | |
 
 ### Pull Requests reviewed (block D, @tom-dehecohen)
 
