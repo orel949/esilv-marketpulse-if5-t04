@@ -92,5 +92,6 @@ docs/            project documentation
 - [Specification](docs/SPEC.md)
 - [Data pipeline](docs/DATA.md)
 - [Methodology](docs/METHODOLOGY.md)
+- [Reproducibility](docs/REPRODUCIBILITY.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Review guide](docs/REVIEW_GUIDE.md)
