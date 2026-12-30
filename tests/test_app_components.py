@@ -7,6 +7,8 @@ from app.components import (
     chart_content,
     header,
     kpi_cards,
+    metric_selector,
+    period_selector,
     relative_figure,
     warnings_banner,
 )
@@ -73,3 +75,26 @@ def test_relative_figure_has_two_expected_bars() -> None:
     assert list(figure.data[0].x) == ["NVDA vs NDX", "AMD vs NDX"]
     assert list(figure.data[0].y) == [7.0, -5.0]
     assert figure.layout.yaxis.title.text == "Percentage points"
+
+
+def test_selectors_have_the_expected_options_and_defaults() -> None:
+    """Both selectors expose the supported inputs and their defaults."""
+    period = period_selector()
+    metric = metric_selector()
+
+    assert [option["value"] for option in period.options] == ["1M", "3M", "6M", "1Y"]
+    assert period.value == "1Y"
+    assert [option["value"] for option in metric.options] == ["base_100", "cumulative"]
+    assert metric.value == "base_100"
+
+
+def test_live_mode_can_surface_a_data_warning() -> None:
+    """LIVE mode still displays an explicit data warning."""
+    snapshot = {**FAKE_SNAPSHOT, "mode": "LIVE", "warnings": ["Data gap"]}
+    assert [child.children for child in warnings_banner(snapshot).children] == ["Data gap"]
+
+
+def test_chart_content_displays_a_figure() -> None:
+    """A populated figure is rendered with a Graph component."""
+    figure = base100_figure(FAKE_SNAPSHOT["views"]["1Y"], "base_100")
+    assert chart_content(figure).figure is figure
