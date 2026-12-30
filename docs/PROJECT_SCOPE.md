@@ -39,7 +39,7 @@
 
 - Period: **1 year** rolling (`period="1y"`), the same for the three series.
 - Frequency: **daily** (`interval="1d"`), US trading days.
-- Price used: prices **adjusted** for splits and dividends (`auto_adjust=True`), so that returns are comparable. NVIDIA had a 10-for-1 split in 2024: without adjustment, returns would be wrong.
+- Price used: prices **adjusted** for splits and dividends (`auto_adjust=True`). Yahoo close prices are already split-adjusted; the option also includes dividends in the returns. The NVIDIA 10-for-1 split (June 2024) is outside our period.
 - Canonical row, the contract shared by all the code:
 
 | Field | Type | Example |
