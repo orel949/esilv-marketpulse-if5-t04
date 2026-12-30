@@ -19,7 +19,7 @@ from data.sample import load_sample_prices
 
 def create_app(snapshot: dict) -> Dash:
     """Create the dashboard layout from a precomputed snapshot."""
-    _, cards, figure = update_view(snapshot, "1Y", "base_100")
+    _, cards, figure, relative = update_view(snapshot, "1Y", "base_100")
     app = Dash(__name__, title="MarketPulse")
     app.layout = html.Main(
         [
@@ -29,7 +29,7 @@ def create_app(snapshot: dict) -> Dash:
             metric_selector(),
             html.Div(cards, id=IDS["kpi-row"]),
             html.Div(chart_content(figure), id=IDS["main-chart"]),
-            html.Div(id=IDS["relative-chart"]),
+            html.Div(chart_content(relative), id=IDS["relative-chart"]),
         ]
     )
     register_callbacks(app, snapshot)
