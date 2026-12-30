@@ -28,11 +28,25 @@ Requires Python 3.12 and Git (Git Bash on Windows).
 git clone https://github.com/orel949/esilv-marketpulse-if5-t04.git
 cd esilv-marketpulse-if5-t04
 bash scripts/setup.sh
-source .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
-bash scripts/run.sh sample
 ```
 
-Then open http://127.0.0.1:8050.
+Activate the virtual environment with the line for your system:
+
+```bash
+# Windows (Git Bash)
+source .venv/Scripts/activate
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Then start the dashboard and open http://127.0.0.1:8050:
+
+```bash
+bash scripts/run.sh sample
+```
 
 ## Usage
 
@@ -76,5 +90,7 @@ docs/            project documentation
 
 - [Project scope](docs/PROJECT_SCOPE.md)
 - [Specification](docs/SPEC.md)
+- [Data pipeline](docs/DATA.md)
+- [Methodology](docs/METHODOLOGY.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Review guide](docs/REVIEW_GUIDE.md)
