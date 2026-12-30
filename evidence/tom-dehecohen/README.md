@@ -6,11 +6,11 @@
 - Block: D · Integration
 
 ## Contribution
-- Issues coded: 12
-- Pull Requests: 12
-- PRs reviewed: 3
-- Issues opened for the team: 13
-- Main commits: 16
+- Issues coded: #40 -> #51 (D1 -> D12)
+- Pull Requests: #52 (D1), #58 (D2), #62 (D3), #63 (D4), #64 (D5), #67 (D6), #68 (D8), #83 (D11), #89 (D7), #94 (D9), #95 (D10), #99 (D12)
+- PRs reviewed: #26, #55, #73
+- Issues opened for the team: #27 -> #39 (B1 - B13)
+- Main commits: e2032a7, 540f668, 8f728af, 36695fe, e14d75d, fdff6da, e614dee, 5c8cc60, 8f163cf, 9097652, 7e9b501
 
 ## Work done
 I set up the project structure, the CI and release workflows, the scripts and the project documentation, so that the other blocks can be tested and integrated.
