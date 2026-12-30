@@ -13,8 +13,7 @@ from app.components import (
     period_selector,
     warnings_banner,
 )
-from app.snapshot import build_snapshot_from_series
-from data.sample import load_sample_prices
+from app.snapshot import build_snapshot
 
 
 def create_app(snapshot: dict) -> Dash:
@@ -37,12 +36,9 @@ def create_app(snapshot: dict) -> Dash:
 
 
 def main() -> None:
-    """Start the dashboard locally with offline sample data."""
-    source = os.environ.get("MARKETPULSE_SOURCE", "sample")
-    if source != "sample":
-        raise SystemExit("Only sample data is available for now. Use: bash scripts/run.sh sample")
-
-    snapshot = build_snapshot_from_series(load_sample_prices(), "SAMPLE", "Sample data", [])
+    """Start the dashboard locally with the selected data source."""
+    source = os.environ.get("MARKETPULSE_SOURCE", "yahoo")
+    snapshot = build_snapshot(source)
     create_app(snapshot).run(host="127.0.0.1", port=8050, debug=False)
 
 
