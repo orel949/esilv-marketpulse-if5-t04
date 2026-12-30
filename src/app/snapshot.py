@@ -1,81 +1,91 @@
-"""Build the data contract consumed by the dashboard."""
+"""Build the dashboard snapshot from the shared data and analytics modules."""
+
+from statistics import StatisticsError
+
+from analytics.align import align_series, dropped_dates
+from analytics.performance import relative_performance
+from analytics.period import PERIODS, filter_period
+from analytics.returns import base_100, cumulative_returns, period_return
+from analytics.risk import annualized_volatility, correlation, max_drawdown
+from data.source import get_prices
+from data.symbols import BENCHMARK, INSTRUMENTS, NAMES
 
 Row = dict
 Series = dict[str, list[Row]]
-
-NAMES = {
-    "NVDA": "NVIDIA Corp.",
-    "AMD": "Advanced Micro Devices",
-    "NDX": "NASDAQ-100",
-}
-_PERIOD_LENGTHS = {"1M": 21, "3M": 63, "6M": 126, "1Y": None}
 
 
 def build_snapshot_from_series(
     series: Series, mode: str, source_label: str, warnings: list[str]
 ) -> dict:
-    """Build the four dashboard views from in-memory price rows."""
-    instruments = ["NVDA", "AMD"]
-    benchmark = "NDX"
-    tickers = [*instruments, benchmark]
-    rows_by_date = {
-        ticker: {row["date"]: row for row in series.get(ticker, [])} for ticker in tickers
-    }
-    dates = sorted(set.intersection(*(set(rows_by_date[ticker]) for ticker in tickers)))
-    if not dates:
-        raise ValueError("The price series have no common dates.")
-
-    dropped = {ticker: len(series[ticker]) - len(dates) for ticker in tickers}
+    """Align the data and assemble the four precomputed dashboard views."""
+    aligned = align_series(series)
+    dropped = dropped_dates(series, aligned)
     messages = list(warnings)
     for ticker, count in dropped.items():
         if count > 5:
             messages.append(f"{ticker}: {count} dates dropped during alignment.")
 
-    # C12 will replace these calculations with the shared analytics functions.
-    views = {}
-    for period, length in _PERIOD_LENGTHS.items():
-        period_dates = dates if length is None else dates[-length:]
-        views[period] = _build_view(period_dates, rows_by_date, instruments, benchmark)
-
     return {
         "source": source_label,
         "mode": mode,
         "interval": "1d",
-        "instruments": instruments,
-        "benchmark": benchmark,
+        "instruments": list(INSTRUMENTS),
+        "benchmark": BENCHMARK,
         "names": NAMES.copy(),
         "dropped_dates": dropped,
         "warnings": messages,
-        "views": views,
+        "views": {period: _build_view(filter_period(aligned, period)) for period in PERIODS},
     }
 
 
-def _build_view(
-    dates: list[str],
-    rows_by_date: dict[str, dict[str, Row]],
-    instruments: list[str],
-    benchmark: str,
-) -> dict:
-    base_100 = {}
-    cumulative = {}
-    returns = {}
-
-    for ticker, rows in rows_by_date.items():
-        first_close = rows[dates[0]]["close"]
-        base_100[ticker] = [
-            {"date": date, "value": rows[date]["close"] / first_close * 100} for date in dates
-        ]
-        cumulative[ticker] = [
-            {"date": point["date"], "value": point["value"] - 100} for point in base_100[ticker]
-        ]
-        returns[ticker] = cumulative[ticker][-1]["value"]
-
-    return {
-        "start": dates[0],
-        "end": dates[-1],
-        "common_dates": len(dates),
-        "base_100": base_100,
-        "cumulative": cumulative,
-        "returns": returns,
-        "relative": {ticker: returns[ticker] - returns[benchmark] for ticker in instruments},
+def _build_view(series: Series) -> dict:
+    rows = series[BENCHMARK]
+    view = {
+        "start": rows[0]["date"] if rows else None,
+        "end": rows[-1]["date"] if rows else None,
+        "common_dates": len(rows),
+        "base_100": {},
+        "cumulative": {},
+        "returns": {},
+        "relative": {},
     }
+    if len(rows) < 2:
+        return view
+
+    returns = {ticker: period_return(ticker_rows) for ticker, ticker_rows in series.items()}
+    view.update(
+        {
+            "base_100": {ticker: base_100(ticker_rows) for ticker, ticker_rows in series.items()},
+            "cumulative": {
+                ticker: cumulative_returns(ticker_rows) for ticker, ticker_rows in series.items()
+            },
+            "returns": returns,
+            "relative": {
+                ticker: relative_performance(returns[ticker], returns[BENCHMARK])
+                for ticker in INSTRUMENTS
+            },
+        }
+    )
+    if len(rows) >= 3:
+        view["risk"] = {
+            ticker: {
+                "volatility": annualized_volatility(ticker_rows),
+                "max_drawdown": max_drawdown(ticker_rows),
+            }
+            for ticker, ticker_rows in series.items()
+        }
+        view["correlation"] = {}
+        for ticker in INSTRUMENTS:
+            try:
+                view["correlation"][ticker] = correlation(series[ticker], rows)
+            except StatisticsError:
+                # Pearson correlation is undefined when either return series is constant.
+                view["correlation"][ticker] = None
+    return view
+
+
+def build_snapshot(source: str = "yahoo") -> dict:
+    """Load prices through the shared source selector and build the snapshot."""
+    series, mode, warnings = get_prices(source)
+    label = "Sample data" if mode == "SAMPLE" else "Yahoo Finance"
+    return build_snapshot_from_series(series, mode, label, warnings)
