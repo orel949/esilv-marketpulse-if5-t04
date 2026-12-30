@@ -52,7 +52,9 @@ I built the data layer of MarketPulse. `src/data/` downloads one year of adjuste
 
 ## Main difficulty
 
-Yahoo Finance returns raw prices by default, and NVIDIA split its share 10-for-1 in 2024: with raw prices, the split would look like a 90 % crash and every return computed across it would be wrong. I used adjusted prices (`auto_adjust=True`) and checked them on a real download (252 rows per ticker, no quality problem). A second difficulty was testing the download without network in the CI: I replaced `yf.Ticker` with a fake object through `monkeypatch`, so the tests check the parameters sent to Yahoo without calling it.
+Testing the Yahoo download without network. The CI must never call Yahoo Finance, but `fetch_yahoo_prices` still has to be checked. I replaced `yf.Ticker` with a fake object through `monkeypatch`: the tests check the parameters sent to Yahoo (symbol `^NDX`, one year, daily, `auto_adjust=True`) and the error handling, without any network call, and a real download confirmed the result (252 rows per ticker, no quality problem).
+
+A second point came from the review of @clemencemorin: I first wrote that adjusted prices were needed because of NVIDIA's 10-for-1 split, but Yahoo close prices are already split-adjusted and that split (June 2024) is outside our period. `auto_adjust=True` mainly adds the dividend adjustment. I corrected the documentation accordingly.
 
 ## Evidence
 
