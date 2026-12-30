@@ -46,7 +46,7 @@ Each folder has a `README.md` (contributions, reviews, work done, main difficult
 | four evidence folders merged | section 1 of this page |
 | fresh clone works | `bash scripts/repro_check.sh` (install, tests, app built in SAMPLE mode) |
 | final version | Release `v1.0.0` in [Releases](https://github.com/orel949/esilv-marketpulse-if5-t04/releases) |
-| no secret in the repository | no token, password or school identifier; commits use GitHub noreply e-mails |
+| no secret in the repository | no token or password |
 | sample data never shown as real | the dashboard always shows the data mode (LIVE, CACHE or SAMPLE) |
 
 ## 5. Reproduce the final version
