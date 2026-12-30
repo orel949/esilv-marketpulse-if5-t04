@@ -77,3 +77,16 @@ def period_selector() -> dcc.RadioItems:
         value="1Y",
         inline=True,
     )
+
+
+def metric_selector() -> dcc.RadioItems:
+    """Create the display control with base 100 selected."""
+    return dcc.RadioItems(
+        id=IDS["metric-selector"],
+        options=[
+            {"label": "Base 100", "value": "base_100"},
+            {"label": "Cumulative return", "value": "cumulative"},
+        ],
+        value="base_100",
+        inline=True,
+    )

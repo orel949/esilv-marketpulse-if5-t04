@@ -16,14 +16,15 @@ def update_view(snapshot: dict, period: str, metric: str) -> tuple:
 
 
 def register_callbacks(app: Dash, snapshot: dict) -> None:
-    """Refresh the header, cards and main chart when the period changes."""
+    """Refresh the dashboard when the period or metric changes."""
 
     @app.callback(
         Output(IDS["header"], "children"),
         Output(IDS["kpi-row"], "children"),
         Output(IDS["main-chart"], "children"),
         Input(IDS["period-selector"], "value"),
+        Input(IDS["metric-selector"], "value"),
     )
-    def refresh(period: str) -> tuple:
-        details, cards, figure = update_view(snapshot, period, "base_100")
+    def refresh(period: str, metric: str) -> tuple:
+        details, cards, figure = update_view(snapshot, period, metric)
         return details, cards, dcc.Graph(figure=figure)
