@@ -1,5 +1,6 @@
 """Dashboard components and their shared IDs."""
 
+import plotly.graph_objects as go
 from dash import html
 
 IDS = {
@@ -47,3 +48,22 @@ def kpi_cards(view: dict, names: dict) -> html.Div:
 def _kpi_card(label: str, value: float, unit: str) -> html.Div:
     color = "#166534" if value > 0 else "#991b1b" if value < 0 else "#374151"
     return html.Div([html.P(label), html.Strong(f"{value:+.2f} {unit}", style={"color": color})])
+
+
+def base100_figure(view: dict, metric: str) -> go.Figure:
+    """Create the price-performance chart from the selected snapshot series."""
+    labels = {"base_100": "Base 100", "cumulative": "Cumulative return (%)"}
+    colors = {"NVDA": "#166534", "AMD": "#991b1b", "NDX": "#1d4ed8"}
+    figure = go.Figure()
+    for ticker, points in view[metric].items():
+        figure.add_scatter(
+            x=[point["date"] for point in points],
+            y=[point["value"] for point in points],
+            name=ticker,
+            mode="lines",
+            line={"color": colors[ticker]},
+        )
+    figure.update_layout(
+        title=labels[metric], xaxis_title="Date", yaxis_title=labels[metric], showlegend=True
+    )
+    return figure

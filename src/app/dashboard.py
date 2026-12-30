@@ -2,15 +2,16 @@
 
 import os
 
-from dash import Dash, html
+from dash import Dash, dcc, html
 
-from app.components import IDS, header, kpi_cards
+from app.components import IDS, base100_figure, header, kpi_cards
 from app.snapshot import build_snapshot_from_series
 from data.sample import load_sample_prices
 
 
 def create_app(snapshot: dict) -> Dash:
     """Create the dashboard layout from a precomputed snapshot."""
+    view = snapshot["views"]["1Y"]
     app = Dash(__name__, title="MarketPulse")
     app.layout = html.Main(
         [
@@ -18,8 +19,8 @@ def create_app(snapshot: dict) -> Dash:
             html.Div(id=IDS["warnings"]),
             html.Div(id=IDS["period-selector"]),
             html.Div(id=IDS["metric-selector"]),
-            kpi_cards(snapshot["views"]["1Y"], snapshot["names"]),
-            html.Div(id=IDS["main-chart"]),
+            kpi_cards(view, snapshot["names"]),
+            html.Div(dcc.Graph(figure=base100_figure(view, "base_100")), id=IDS["main-chart"]),
             html.Div(id=IDS["relative-chart"]),
         ]
     )
