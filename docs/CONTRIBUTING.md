@@ -60,7 +60,6 @@ git merge main
 4. Run `bash scripts/check.sh`, then `git push`.
 5. Explain the choice in a Pull Request comment.
 
-
 ## Repository settings
 
 Settings are managed by the repository owner (@orel949).
@@ -74,7 +73,7 @@ Settings are managed by the repository owner (@orel949).
 | Bypassing the rules | Not allowed |
 | Merge method | Merge commits only |
 | Head branches | Deleted automatically after merge |
-| Labels | data, analytics, dashboard, ci, documentation, test, bug, accessibility, duplicate, enhancement, good first issue, help wanted, invalid, question, wontfix |
+| Labels | analytics, ci, documentation, test, bug, accessibility, duplicate, enhancement, good first issue, help wanted, invalid, question, wontfix |
 | Milestones | M0 to M5 |
 | Project board | To do, In progress, In review, Done |
 
