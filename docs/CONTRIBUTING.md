@@ -74,7 +74,7 @@ Settings are managed by the repository owner (@orel949).
 | Bypassing the rules | Not allowed |
 | Merge method | Merge commits only |
 | Head branches | Deleted automatically after merge |
-| Labels | data, analytics, dashboard, ci, docs, test, bug |
+| Labels | data, analytics, dashboard, ci, documentation, test, bug, accessibility, duplicate, enhancement, good first issue, help wanted, invalid, question, wontfix |
 | Milestones | M0 to M5 |
 | Project board | To do, In progress, In review, Done |
 
