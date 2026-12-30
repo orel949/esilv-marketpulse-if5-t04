@@ -17,3 +17,14 @@ def test_update_view_uses_dates_for_selected_period() -> None:
     _, _, figure = update_view(snapshot, "1M", "base_100")
 
     assert list(figure.data[0].x) == ["2026-02-02", "2026-02-03"]
+
+
+def test_update_view_switches_metric() -> None:
+    """The chosen metric changes both the chart values and its axis label."""
+    _, _, base = update_view(FAKE_SNAPSHOT, "1Y", "base_100")
+    _, _, cumulative = update_view(FAKE_SNAPSHOT, "1Y", "cumulative")
+
+    assert base.layout.yaxis.title.text == "Base 100"
+    assert cumulative.layout.yaxis.title.text == "Cumulative return (%)"
+    assert list(base.data[0].y) == [100.0, 110.0]
+    assert list(cumulative.data[0].y) == [0.0, 10.0]
