@@ -2,7 +2,7 @@
 
 from fake_snapshot import FAKE_SNAPSHOT
 
-from app.components import header, kpi_cards
+from app.components import base100_figure, header, kpi_cards
 
 
 def test_header_shows_sample_mode() -> None:
@@ -29,3 +29,13 @@ def test_kpi_cards_have_signed_values_and_colors() -> None:
     ]
     assert values[0].style["color"] == "#166534"
     assert values[1].style["color"] == "#991b1b"
+
+
+def test_base100_figure_has_three_traces() -> None:
+    """The default chart has one colored line per ticker and labeled axes."""
+    figure = base100_figure(FAKE_SNAPSHOT["views"]["1Y"], "base_100")
+
+    assert [trace.name for trace in figure.data] == ["NVDA", "AMD", "NDX"]
+    assert len({trace.line.color for trace in figure.data}) == 3
+    assert figure.layout.xaxis.title.text == "Date"
+    assert figure.layout.yaxis.title.text == "Base 100"
