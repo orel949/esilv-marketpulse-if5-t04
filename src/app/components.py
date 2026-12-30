@@ -113,3 +113,25 @@ def chart_content(figure: go.Figure | None) -> dcc.Graph | html.P:
     if figure is None:
         return html.P("Not enough common dates to display this chart.")
     return dcc.Graph(figure=figure)
+
+
+def relative_figure(view: dict) -> go.Figure:
+    """Plot each instrument's precomputed gap to NDX in percentage points."""
+    gaps = view["relative"]
+    colors = [
+        "#166534" if value > 0 else "#991b1b" if value < 0 else "#374151" for value in gaps.values()
+    ]
+    figure = go.Figure(
+        go.Bar(
+            x=[f"{ticker} vs NDX" for ticker in gaps],
+            y=list(gaps.values()),
+            marker_color=colors,
+        )
+    )
+    figure.update_layout(
+        title="Relative performance vs NDX",
+        xaxis_title="Comparison",
+        yaxis_title="Percentage points",
+        showlegend=False,
+    )
+    return figure

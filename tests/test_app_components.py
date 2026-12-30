@@ -2,7 +2,14 @@
 
 from fake_snapshot import FAKE_SNAPSHOT
 
-from app.components import base100_figure, chart_content, header, kpi_cards, warnings_banner
+from app.components import (
+    base100_figure,
+    chart_content,
+    header,
+    kpi_cards,
+    relative_figure,
+    warnings_banner,
+)
 
 
 def test_header_shows_sample_mode() -> None:
@@ -56,3 +63,13 @@ def test_banner_shows_sample_mode() -> None:
 def test_chart_content_for_short_view() -> None:
     """A missing figure is replaced by a message."""
     assert "Not enough common dates" in chart_content(None).children
+
+
+def test_relative_figure_has_two_expected_bars() -> None:
+    """The chart displays both precomputed gaps in percentage points."""
+    figure = relative_figure(FAKE_SNAPSHOT["views"]["1Y"])
+
+    assert len(figure.data) == 1
+    assert list(figure.data[0].x) == ["NVDA vs NDX", "AMD vs NDX"]
+    assert list(figure.data[0].y) == [7.0, -5.0]
+    assert figure.layout.yaxis.title.text == "Percentage points"
