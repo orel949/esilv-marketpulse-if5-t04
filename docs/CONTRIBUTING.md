@@ -59,3 +59,27 @@ git merge main
 3. Run `git add <file>`, then `git commit`.
 4. Run `bash scripts/check.sh`, then `git push`.
 5. Explain the choice in a Pull Request comment.
+
+
+## Repository settings
+
+Settings are managed by the repository owner (@orel949).
+
+| Setting | Value |
+|---|---|
+| Protected branch | `main` |
+| Pull Request required | Yes, with 1 approval |
+| Stale approvals | Dismissed on new commits |
+| Required status checks | `lint`, `test` |
+| Bypassing the rules | Not allowed |
+| Merge method | Merge commits only |
+| Head branches | Deleted automatically after merge |
+| Labels | data, analytics, dashboard, ci, docs, test, bug |
+| Milestones | M0 to M5 |
+| Project board | To do, In progress, In review, Done |
+
+![Branch protection](img/branch-protection.png)
+![Merge settings](img/merge-settings.png)
+![Labels](img/labels.png)
+![Milestones](img/milestones.png)
+![Project board](img/project-board.png)
