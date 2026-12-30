@@ -1,7 +1,7 @@
 """Dashboard components and their shared IDs."""
 
 import plotly.graph_objects as go
-from dash import html
+from dash import dcc, html
 
 IDS = {
     "header": "header",
@@ -67,3 +67,13 @@ def base100_figure(view: dict, metric: str) -> go.Figure:
         title=labels[metric], xaxis_title="Date", yaxis_title=labels[metric], showlegend=True
     )
     return figure
+
+
+def period_selector() -> dcc.RadioItems:
+    """Create the period control with the one-year view selected."""
+    return dcc.RadioItems(
+        id=IDS["period-selector"],
+        options=[{"label": period, "value": period} for period in ("1M", "3M", "6M", "1Y")],
+        value="1Y",
+        inline=True,
+    )
