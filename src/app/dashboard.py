@@ -4,7 +4,8 @@ import os
 
 from dash import Dash, dcc, html
 
-from app.components import IDS, base100_figure, header, kpi_cards
+from app.callbacks import register_callbacks
+from app.components import IDS, base100_figure, header, kpi_cards, period_selector
 from app.snapshot import build_snapshot_from_series
 from data.sample import load_sample_prices
 
@@ -17,13 +18,14 @@ def create_app(snapshot: dict) -> Dash:
         [
             header(snapshot),
             html.Div(id=IDS["warnings"]),
-            html.Div(id=IDS["period-selector"]),
+            period_selector(),
             html.Div(id=IDS["metric-selector"]),
             kpi_cards(view, snapshot["names"]),
             html.Div(dcc.Graph(figure=base100_figure(view, "base_100")), id=IDS["main-chart"]),
             html.Div(id=IDS["relative-chart"]),
         ]
     )
+    register_callbacks(app, snapshot)
     return app
 
 
