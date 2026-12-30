@@ -25,7 +25,7 @@ def header_details(snapshot: dict, view: dict) -> list:
     instruments = ", ".join(f"{names[ticker]} ({ticker})" for ticker in snapshot["instruments"])
     benchmark = snapshot["benchmark"]
     return [
-        html.H1("MarketPulse"),
+        html.H1("MarketPulse", style={"marginBottom": "0.25rem", "fontSize": "2rem"}),
         html.P(f"{instruments} vs {names[benchmark]} ({benchmark})"),
         html.P(f"Source: {snapshot['source']} | Mode: {snapshot['mode']}"),
         html.P(
@@ -47,7 +47,13 @@ def kpi_cards(view: dict, names: dict) -> html.Div:
 
 def _kpi_card(label: str, value: float, unit: str) -> html.Div:
     color = "#166534" if value > 0 else "#991b1b" if value < 0 else "#374151"
-    return html.Div([html.P(label), html.Strong(f"{value:+.2f} {unit}", style={"color": color})])
+    return html.Div(
+        [
+            html.P(label, style={"marginTop": 0}),
+            html.Strong(f"{value:+.2f} {unit}", style={"color": color, "fontSize": "1.3rem"}),
+        ],
+        style={"padding": "0.75rem", "border": "1px solid #e5e7eb", "borderRadius": "0.5rem"},
+    )
 
 
 def base100_figure(view: dict, metric: str) -> go.Figure:
@@ -64,7 +70,12 @@ def base100_figure(view: dict, metric: str) -> go.Figure:
             line={"color": colors[ticker]},
         )
     figure.update_layout(
-        title=labels[metric], xaxis_title="Date", yaxis_title=labels[metric], showlegend=True
+        title=labels[metric],
+        xaxis_title="Date",
+        yaxis_title=labels[metric],
+        showlegend=True,
+        legend={"orientation": "h"},
+        template="plotly_white",
     )
     return figure
 
@@ -133,5 +144,6 @@ def relative_figure(view: dict) -> go.Figure:
         xaxis_title="Comparison",
         yaxis_title="Percentage points",
         showlegend=False,
+        template="plotly_white",
     )
     return figure
