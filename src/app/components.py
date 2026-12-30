@@ -90,3 +90,26 @@ def metric_selector() -> dcc.RadioItems:
         value="base_100",
         inline=True,
     )
+
+
+def warnings_banner(snapshot: dict) -> html.Div:
+    """Show the source mode when needed and display every data warning."""
+    messages = []
+    if snapshot["mode"] != "LIVE":
+        label = {"SAMPLE": "Sample data (SAMPLE)", "CACHE": "Cached data (CACHE)"}
+        messages.append(label.get(snapshot["mode"], snapshot["mode"]))
+    messages.extend(snapshot["warnings"])
+    style = {"backgroundColor": "#ffedd5", "color": "#7c2d12", "padding": "0.75rem"}
+    return html.Div(
+        [html.Div(message) for message in messages],
+        id=IDS["warnings"],
+        role="status",
+        style=style if messages else {},
+    )
+
+
+def chart_content(figure: go.Figure | None) -> dcc.Graph | html.P:
+    """Show the chart or explain that the selected period lacks data."""
+    if figure is None:
+        return html.P("Not enough common dates to display this chart.")
+    return dcc.Graph(figure=figure)

@@ -2,7 +2,7 @@
 
 from fake_snapshot import FAKE_SNAPSHOT
 
-from app.components import base100_figure, header, kpi_cards
+from app.components import base100_figure, chart_content, header, kpi_cards, warnings_banner
 
 
 def test_header_shows_sample_mode() -> None:
@@ -39,3 +39,20 @@ def test_base100_figure_has_three_traces() -> None:
     assert len({trace.line.color for trace in figure.data}) == 3
     assert figure.layout.xaxis.title.text == "Date"
     assert figure.layout.yaxis.title.text == "Base 100"
+
+
+def test_banner_shows_sample_mode() -> None:
+    """The banner shows SAMPLE and each warning on its own line."""
+    snapshot = {**FAKE_SNAPSHOT, "warnings": ["One date dropped.", "Using the offline demo."]}
+    banner = warnings_banner(snapshot)
+
+    assert [child.children for child in banner.children] == [
+        "Sample data (SAMPLE)",
+        "One date dropped.",
+        "Using the offline demo.",
+    ]
+
+
+def test_chart_content_for_short_view() -> None:
+    """A missing figure is replaced by a message."""
+    assert "Not enough common dates" in chart_content(None).children

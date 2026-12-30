@@ -1,18 +1,17 @@
 """Connect the dashboard controls to the views in a snapshot."""
 
-from dash import Dash, Input, Output, dcc
+from dash import Dash, Input, Output
 
-from app.components import IDS, base100_figure, header_details, kpi_cards
+from app.components import IDS, base100_figure, chart_content, header_details, kpi_cards
 
 
 def update_view(snapshot: dict, period: str, metric: str) -> tuple:
     """Select the period and return the components and figure for that view."""
     view = snapshot["views"][period]
-    return (
-        header_details(snapshot, view),
-        kpi_cards(view, snapshot["names"]).children,
-        base100_figure(view, metric),
-    )
+    details = header_details(snapshot, view)
+    if view["common_dates"] < 2:
+        return details, [], None
+    return details, kpi_cards(view, snapshot["names"]).children, base100_figure(view, metric)
 
 
 def register_callbacks(app: Dash, snapshot: dict) -> None:
@@ -27,4 +26,4 @@ def register_callbacks(app: Dash, snapshot: dict) -> None:
     )
     def refresh(period: str, metric: str) -> tuple:
         details, cards, figure = update_view(snapshot, period, metric)
-        return details, cards, dcc.Graph(figure=figure)
+        return details, cards, chart_content(figure)
